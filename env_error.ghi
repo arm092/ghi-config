@@ -1,0 +1,19 @@
+namespace arm092.config
+
+public class EnvError extends Exception {
+	private variableName string
+	private reasonCode string
+
+	constructor(name string, code string) {
+		parent("Environment variable " + name + ": " + envReason(code))
+		this.variableName = name
+		this.reasonCode = code
+	}
+
+	public func getName() string {
+		return this.variableName
+	}
+	public func getCode() string {
+		return this.reasonCode
+	}
+}

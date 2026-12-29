@@ -6,11 +6,10 @@ Source namespace: `arm092.config`. MIT licensed; Go standard library only.
 ## Install
 
 ```sh
-mojave add arm092/config https://github.com/arm092/ghi-config.git v0.1.0
+mojave add arm092/config https://github.com/arm092/ghi-config.git v0.2.0
 ```
 
-Verified with the published Windows amd64 Ghi v0.2.6 and Mojave v0.1.0.
-Other compiler versions and platforms have not been verified.
+Requires Ghi 1.0.0. When upgrading from v0.1.0, switch method calls to lowerCamelCase.
 
 ## Use
 
@@ -24,17 +23,17 @@ import time "go:time"
 func main() {
     env := new Env()
     try {
-        address := env.String("JOURNAL_ADDR", "127.0.0.1:8080")
-        database := env.RequiredString("JOURNAL_DB")
-        pageSize := env.Int("JOURNAL_PAGE_SIZE", 20)
-        debug := env.Bool("JOURNAL_DEBUG", false)
-        timeout := env.Duration("JOURNAL_TIMEOUT", 5 * time.Second)
+        address := env.string("JOURNAL_ADDR", "127.0.0.1:8080")
+        database := env.requiredString("JOURNAL_DB")
+        pageSize := env.int("JOURNAL_PAGE_SIZE", 20)
+        debug := env.bool("JOURNAL_DEBUG", false)
+        timeout := env.duration("JOURNAL_TIMEOUT", 5 * time.Second)
         // Pass these values to your application; do not log database secrets.
         println(address, pageSize, debug, timeout)
         if database == "" { panic("unreachable") }
     } catch err EnvError {
-        // Name(), Code() and Error() never include the environment value.
-        println(err.Name(), err.Code(), err.Error())
+        // getName(), getCode() and Error() never include the environment value.
+        println(err.getName(), err.getCode(), err.Error())
     }
 }
 ```
@@ -50,17 +49,17 @@ Create `new Env()`. Each call reads the current process environment using
 
 | Method | Return type | Missing variable |
 | --- | --- | --- |
-| `String(name, fallback)` | `string` | Returns the typed fallback |
-| `Int(name, fallback)` | `int` | Returns the typed fallback |
-| `Bool(name, fallback)` | `bool` | Returns the typed fallback |
-| `Duration(name, fallback)` | `time.Duration` | Returns the typed fallback |
-| `RequiredString(name)` | `string` | Throws `EnvError` with code `missing` |
-| `RequiredInt(name)` | `int` | Throws `EnvError` with code `missing` |
-| `RequiredBool(name)` | `bool` | Throws `EnvError` with code `missing` |
-| `RequiredDuration(name)` | `time.Duration` | Throws `EnvError` with code `missing` |
+| `string(name, fallback)` | `string` | Returns the typed fallback |
+| `int(name, fallback)` | `int` | Returns the typed fallback |
+| `bool(name, fallback)` | `bool` | Returns the typed fallback |
+| `duration(name, fallback)` | `time.Duration` | Returns the typed fallback |
+| `requiredString(name)` | `string` | Throws `EnvError` with code `missing` |
+| `requiredInt(name)` | `int` | Throws `EnvError` with code `missing` |
+| `requiredBool(name)` | `bool` | Throws `EnvError` with code `missing` |
+| `requiredDuration(name)` | `time.Duration` | Throws `EnvError` with code `missing` |
 
 Fallbacks apply **only when the variable is absent**. A present but malformed
-value fails instead of silently using a fallback. `String` preserves an
+value fails instead of silently using a fallback. `string` preserves an
 explicit empty string. The required methods reject empty or Unicode-whitespace-only
 values with code `empty`. All nonblank values are preserved without trimming.
 Defaults are already typed and are returned unchanged.
@@ -83,7 +82,7 @@ On Windows, variable names follow the operating system's case-insensitive rules.
 
 ## Errors
 
-`EnvError` extends `Exception`. `Name()` returns the variable name, `Code()`
+`EnvError` extends `Exception`. `getName()` returns the variable name, `getCode()`
 returns a stable string code, and inherited `Error()` returns the name and a
 fixed description. Parsing errors are replaced; their original messages and
 causes containing input values are not retained.

@@ -1,0 +1,54 @@
+namespace arm092.config
+
+import strconv "go:strconv"
+import strings "go:strings"
+import time "go:time"
+
+private func envReason(code string) string {
+	switch code {
+		case "invalid_name":
+			return "invalid variable name"
+		case "missing":
+			return "required value is absent"
+		case "empty":
+			return "required value is blank"
+		case "invalid_int":
+			return "expected a decimal integer within native int bounds"
+		case "invalid_bool":
+			return "expected a boolean (true/false, t/f, or 1/0)"
+		case "invalid_duration":
+			return "expected a duration such as 250ms or 30s within int64 nanosecond bounds"
+	}
+
+	return "invalid configuration"
+}
+
+private func envName(name string) {
+	if name == "" || strings.ContainsAny(name, "=\x00") {
+		throw new EnvError(name, "invalid_name")
+	}
+}
+
+private func envInt(name string, value string) int {
+	try {
+		return strconv.Atoi(value)
+	} catch err GoError {
+		throw new EnvError(name, "invalid_int")
+	}
+}
+
+private func envBool(name string, value string) bool {
+	try {
+		return strconv.ParseBool(value)
+	} catch err GoError {
+		throw new EnvError(name, "invalid_bool")
+	}
+}
+
+private func envDuration(name string, value string) time.Duration {
+	try {
+		return time.ParseDuration(value)
+	} catch err GoError {
+		throw new EnvError(name, "invalid_duration")
+	}
+}
