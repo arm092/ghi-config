@@ -6,7 +6,7 @@ Source namespace: `arm092.config`. MIT licensed; Go standard library only.
 ## Install
 
 ```sh
-mojave add arm092/config https://github.com/arm092/ghi-config.git v0.2.0
+mojave add arm092/config https://github.com/arm092/ghi-config.git v0.2.1
 ```
 
 Requires Ghi 1.0.0. When upgrading from v0.1.0, switch method calls to lowerCamelCase.
@@ -111,3 +111,5 @@ Tests live under `tests/` and use isolated process-environment keys with cleanup
 They cover missing/empty values, required fields, defaults, untouched strings,
 typed parsing, overflow, boolean false and numeric zero, fresh reads, and error
 redaction. Tests that mutate the process environment must not run in parallel.
+
+Requires Mojave 1.0.0 and a compiler embedding Mojave 1.0.0 for named libraries.
